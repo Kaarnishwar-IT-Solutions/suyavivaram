@@ -18,7 +18,8 @@ a personal CV, a website's auto-builder, or an AI resume handler.
 resume.xml  ⇄  resume.json          (source of truth, one model)
       │
       ▼
-  render (PDF)   →   self-describing PDF (source attached)
+  render   →   self-describing PDF (source attached)
+           →   standalone HTML (print-friendly)
 ```
 
 > Named in the spirit of **Peppol** — open, reusable, structured documents that
@@ -27,7 +28,7 @@ resume.xml  ⇄  resume.json          (source of truth, one model)
 
 ## Why
 
-- **One model, many renderings.** Author once; render to PDF now, HTML/DOCX later.
+- **One model, many renderings.** Author once; render to PDF or HTML.
 - **Open and portable.** MIT licensed. Plain XML/JSON, no lock-in, no account.
 - **Machine + AI friendly.** A strict schema makes automated parsing and generation reliable.
 - **Self-describing output.** The rendered PDF carries its own source XML/JSON.
@@ -66,19 +67,27 @@ pip install -e ".[dev]"
 suyavivaram validate resume.xml      # or resume.json
 suyavivaram convert  resume.xml resume.json
 suyavivaram render   resume.xml -o resume.pdf
+suyavivaram render   resume.json -o resume.html
 suyavivaram serve                     # local web validator & preview (http://127.0.0.1:8000)
 suyavivaram from-jsonresume resume.json -o resume.xml   # JSON Resume -> Suyavivaram
 suyavivaram to-jsonresume   resume.xml  -o resume.json   # Suyavivaram -> JSON Resume
 ```
+
+For either XML or JSON input, choose an output ending in `.html` or `.htm` to
+create a standalone Modern-themed page with inline styles. Open it offline
+in a browser and use **Print** to print or save a PDF. The default output
+is still `resume.pdf`; source attachments apply only to direct PDF rendering.
 
 As a library:
 
 ```python
 from suyavivaram import xml_to_dict, to_json_string
 from suyavivaram.render import render_pdf
+from suyavivaram.render_html import render_html
 
 data = xml_to_dict("resume.xml")
 render_pdf(data, "resume.pdf", embed=("resume.xml", open("resume.xml", "rb").read()))
+render_html(data, "resume.html")
 ```
 
 ## Validate online

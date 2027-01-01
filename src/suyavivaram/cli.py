@@ -9,7 +9,7 @@ from . import __version__
 from .convert import (
     load_json, to_json_string, to_xml_string, xml_to_dict, xml_to_json, json_to_xml,
 )
-from .render import render_pdf
+from .render_html import render_html
 from .validate import validate_json, validate_xml
 
 _HERE = Path(__file__).resolve().parent
@@ -64,6 +64,13 @@ def cmd_render(args):
         data = load_json(src)
     else:
         data = xml_to_dict(src)
+    if Path(args.output).suffix.lower() in (".html", ".htm"):
+        render_html(data, args.output)
+        print(f"wrote {args.output}")
+        return 0
+
+    from .render import render_pdf
+
     embed = None
     if not args.no_embed:
         if _is_json(src):
@@ -124,9 +131,10 @@ def build_parser():
     c.add_argument("output")
     c.set_defaults(func=cmd_convert)
 
-    r = sub.add_parser("render", help="render XML or JSON resume to PDF")
+    r = sub.add_parser("render", help="render XML or JSON to PDF or standalone HTML")
     r.add_argument("input", nargs="?", default=str(DEFAULT_EXAMPLE_XML))
-    r.add_argument("-o", "--output", default="resume.pdf")
+    r.add_argument("-o", "--output", default="resume.pdf",
+                   help="output .pdf, .html or .htm (default: resume.pdf)")
     r.add_argument("--no-embed", action="store_true", help="do not attach the source to the PDF")
     r.set_defaults(func=cmd_render)
 
